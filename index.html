@@ -17,9 +17,13 @@
         
         /* Player Modal */
         .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 100; justify-content: center; align-items: center; }
-        .modal-content { width: 90%; max-width: 1000px; aspect-ratio: 16/9; position: relative; border: 3px solid #ff1493; border-radius: 10px; }
+        .modal-content { width: 90%; max-width: 1000px; aspect-ratio: 16/9; position: relative; border: 3px solid #ff1493; border-radius: 10px; background: #000; }
         iframe { width: 100%; height: 100%; border: none; border-radius: 7px; }
         .close { position: absolute; top: -45px; right: 0; color: #00b7ff; cursor: pointer; font-size: 20px; font-weight: bold; text-transform: uppercase; }
+        
+        /* Loading Spinner */
+        .loader { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: -1; border: 4px solid #333; border-top: 4px solid #ff1493; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: translate(-50%, -50%) rotate(0deg); } 100% { transform: translate(-50%, -50%) rotate(360deg); } }
     </style>
 </head>
 <body>
@@ -32,6 +36,7 @@
 
 <div class="modal" id="modal" onclick="closeM(event)">
     <div class="modal-content">
+        <div class="loader"></div>
         <span class="close" onclick="document.getElementById('modal').style.display='none'">&times; FECHAR PLAYER</span>
         <iframe id="player" src="" allow="autoplay; fullscreen" allowfullscreen></iframe>
     </div>
@@ -56,14 +61,19 @@
     ];
 
     const grid = document.getElementById('grid');
+    
     movies.forEach(m => {
         const card = document.createElement('div');
         card.className = 'movie-card';
         const thumb = `https://images.weserv.nl/?url=drive.google.com/uc?id=${m.i}`;
-        card.innerHTML = `<div class="poster-container"><img src="${thumb}"></div><div class="title">${m.t}</div>`;
+        card.innerHTML = `<div class="poster-container"><img src="${thumb}" loading="lazy"></div><div class="title">${m.t}</div>`;
+        
         card.onclick = () => {
-            // Adicionado autoplay=1 ao link
-            document.getElementById('player').src = `https://drive.google.com/file/d/${m.v}/preview?autoplay=1`;
+            const player = document.getElementById('player');
+            // NOVO MÉTODO: Forçamos o carregamento limpo da URL de visualização
+            const videoUrl = `https://drive.google.com/file/d/${m.v}/preview`;
+            
+            player.src = videoUrl;
             document.getElementById('modal').style.display = 'flex';
         };
         grid.appendChild(card);
@@ -72,7 +82,7 @@
     function closeM(e) { 
         if(e.target.id === 'modal' || e.target.className === 'close') {
             document.getElementById('modal').style.display = 'none'; 
-            document.getElementById('player').src = '';
+            document.getElementById('player').src = ''; // Limpa o src para parar o áudio e resetar a conexão
         }
     }
 </script>

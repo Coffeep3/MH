@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monster High Collection</title>
+    <style>
+        body { background-color: #000; color: #fff; font-family: 'Arial', sans-serif; display: flex; flex-direction: column; align-items: center; margin: 0; }
+        header { padding: 30px; text-align: center; width: 100%; }
+        .logo { max-width: 280px; filter: drop-shadow(0 0 8px #ff1493); }
+        .container { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 25px; padding: 20px; width: 90%; max-width: 1200px; }
+        .movie-card { background: #111; border: 2px solid #333; border-radius: 12px; overflow: hidden; cursor: pointer; transition: 0.4s; position: relative; }
+        .movie-card:hover { border-color: #00b7ff; transform: translateY(-8px); box-shadow: 0 10px 20px rgba(0, 183, 255, 0.3); }
+        .poster-container { width: 100%; height: 280px; background: #222; }
+        .poster-container img { width: 100%; height: 100%; object-fit: cover; }
+        .title { padding: 12px; text-align: center; font-size: 0.9rem; font-weight: bold; color: #ff1493; }
+        
+        /* Player Modal */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 100; justify-content: center; align-items: center; }
+        .modal-content { width: 90%; max-width: 1000px; aspect-ratio: 16/9; position: relative; border: 3px solid #ff1493; border-radius: 10px; }
+        iframe { width: 100%; height: 100%; border: none; border-radius: 7px; }
+        .close { position: absolute; top: -45px; right: 0; color: #00b7ff; cursor: pointer; font-size: 20px; font-weight: bold; text-transform: uppercase; }
+    </style>
+</head>
+<body>
+
+<header>
+    <img src="https://images.weserv.nl/?url=drive.google.com/uc?id=1GSjMv_IesaFqs4mgDeY-TauKrIC9bjh9" class="logo" alt="Monster High">
+</header>
+
+<div class="container" id="grid"></div>
+
+<div class="modal" id="modal" onclick="closeM(event)">
+    <div class="modal-content">
+        <span class="close" onclick="document.getElementById('modal').style.display='none'">&times; FECHAR PLAYER</span>
+        <iframe id="player" src="" allow="autoplay; fullscreen" allowfullscreen></iframe>
+    </div>
+</div>
+
+<script>
+    const movies = [
+        { t: "Uma festa de arrepiar", v: "1MeRYD5wEDymIFz5GOgibMz_OM-YYvtVk", i: "1EHJqdFc422C6PMp_yQNnGYCle7O0UX0u" },
+        { t: "Boo York, Boo York", v: "1v2qn6B--GUUOFP-me2iqFZiQxDtV1UWO", i: "1GUxsGyZYBFntVSJVGYxufc9pT6eHN5LU" },
+        { t: "Por que os monstros se Apaixonam?", v: "1mpGHbmamtyRbqQMMdVg7A6nP4A9ogC3v", i: "1r_kW3taVogiOfpeaIixgnrW3FmajEqll" },
+        { t: "Scaris, a Cidade sem luz", v: "1lHqpzqTnlBCNNAOmyFuvaY87AidCATuv", i: "1VkinJJoVIYz0TuqRfXQxle3y9EIbHf7n" },
+        { t: "Bem-Vindos a Monster High", v: "1kChBVJiD0wGJcDwY-CpljDxpTyxSOzML", i: "1mly5RTph__HbizzKQF65ojLhzxPMidHG" },
+        { t: "13 Monster Desejos", v: "1dgH_uve40BeZMogVFFRb7IRtQ6cfuRMx", i: "118Ug6uRBY0MaUzigdOGHJ-ZMB8XJNN4s" },
+        { t: "Uma fusão Muito Louca", v: "1XsrUhTThDWZVEPoyqb7fGW2FCXDU4BJV", i: "1LZGo3Qd8f1mYqMZyVNCT1Oh1csU29UWm" },
+        { t: "Os Pesadelos de Monster High", v: "1Ri753A28kR3ktgWc2NHGAMQTCk_Y7ks_", i: "1OY7J6Oh3czNHsLiaFhGxyew6kAPiOWVl" },
+        { t: "Assombrada", v: "1JGSsbBSbK3R9_U29YKXvgVPfU_2Z6FT8", i: "1KV_osW8jCY9XnKLFsfuzV53d_8C9pnuu" },
+        { t: "Monstros, Câmera, Ação!", v: "16OCHaLWyb5XMt9mCVGspg8AUkf1q0h5T", i: "1lbAAFsj5inO40TNt91tVGkQxGV4AEcK8" },
+        { t: "Eletrizante", v: "11Voxg-3tPLXFug8W3I579jCcwn_0ocAj", i: "1mSFbOBw5I_-0l41uQG7vMB15xj1oS400" },
+        { t: "Choque de Cultura: Presas x Pelos", v: "10oUHN1DjVcIUZvequUVOPd_TQBkKj3sV", i: "1yLe8gqlojWMLQUL1exA6xAZhgoMqRfBe" },
+        { t: "Barreira de corais", v: "1OTYW8E3NK1otb8R8WhUY_r_dqoZrEU7N", i: "1KC9NeKfWZyHEix9klMvHV6PZq_NCoNPO" },
+        { t: "Fuga da Ilha Esqueleto", v: "10hnn5lQ8EPkF4U3NKPIOu5dNUzV5JWZN", i: "1taziLrZH5xHhXXXZ-eAvWySGBh_85UOy" }
+    ];
+
+    const grid = document.getElementById('grid');
+    movies.forEach(m => {
+        const card = document.createElement('div');
+        card.className = 'movie-card';
+        const thumb = `https://images.weserv.nl/?url=drive.google.com/uc?id=${m.i}`;
+        card.innerHTML = `<div class="poster-container"><img src="${thumb}"></div><div class="title">${m.t}</div>`;
+        card.onclick = () => {
+            // Adicionado autoplay=1 ao link
+            document.getElementById('player').src = `https://drive.google.com/file/d/${m.v}/preview?autoplay=1`;
+            document.getElementById('modal').style.display = 'flex';
+        };
+        grid.appendChild(card);
+    });
+
+    function closeM(e) { 
+        if(e.target.id === 'modal' || e.target.className === 'close') {
+            document.getElementById('modal').style.display = 'none'; 
+            document.getElementById('player').src = '';
+        }
+    }
+</script>
+</body>
+</html>
